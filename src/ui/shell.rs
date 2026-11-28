@@ -25,10 +25,26 @@ pub fn frame(app: &mut App, ctx: &egui::Context) {
         sidebar::show(app, ctx, SIDEBAR_WIDTH * anim);
     }
 
+    if app.view.screen == Screen::Chat {
+        egui::TopBottomPanel::bottom("composer")
+            .frame(egui::Frame::none().fill(app.theme.palette.bg))
+            .show(ctx, |ui| {
+                ui.add_space(4.0);
+                composer::show(ui, app);
+                ui.add_space(10.0);
+            });
+    }
+
     egui::CentralPanel::default()
         .frame(egui::Frame::none().fill(app.theme.palette.bg))
         .show(ctx, |ui| match app.view.screen {
-            Screen::Chat => chat_screen(app, ui),
+            Screen::Chat => {
+                if app.conv.is_none() {
+                    empty_state(app, ui);
+                } else {
+                    chat::show(ui, app);
+                }
+            }
             Screen::Settings => settings::show(ui, app),
             Screen::About => about::show(ui, app),
         });
@@ -147,29 +163,6 @@ fn truncate(text: &str, max: usize) -> String {
     } else {
         format!("{}…", text.chars().take(max - 1).collect::<String>())
     }
-}
-
-fn chat_screen(app: &mut App, ui: &mut egui::Ui) {
-    let palette = app.theme.palette;
-
-    // Composer sits at the bottom, above the panel edge.
-    egui::TopBottomPanel::bottom("composer")
-        .frame(egui::Frame::none().fill(palette.bg))
-        .show_inside(ui, |ui| {
-            ui.add_space(6.0);
-            composer::show(ui, app);
-            ui.add_space(10.0);
-        });
-
-    egui::CentralPanel::default()
-        .frame(egui::Frame::none().fill(palette.bg))
-        .show_inside(ui, |ui| {
-            if app.conv.is_none() {
-                empty_state(app, ui);
-            } else {
-                chat::show(ui, app);
-            }
-        });
 }
 
 fn empty_state(app: &mut App, ui: &mut egui::Ui) {

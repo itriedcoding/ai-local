@@ -20,8 +20,11 @@ pub fn show(app: &mut App, ctx: &egui::Context, width: f32) {
         )
         .show(ctx, |ui| {
             header(app, ui);
+            // Explicit heights keep the footer pinned without nested panels.
+            let footer_height = 74.0;
+            let list_height = (ui.available_height() - footer_height - 6.0).max(60.0);
+            list(app, ui, list_height);
             footer(app, ui);
-            list(app, ui);
             // Right edge separator, drawn last so it sits on top.
             let rect = ui.max_rect();
             ui.painter().vline(
@@ -110,13 +113,14 @@ fn search_field(app: &mut App, ui: &mut egui::Ui) {
     }
 }
 
-fn list(app: &mut App, ui: &mut egui::Ui) {
+fn list(app: &mut App, ui: &mut egui::Ui, max_height: f32) {
     let palette = app.theme.palette;
     let sizes = app.theme.sizes;
     let search = app.view.search.trim().to_lowercase();
     let active_id = app.conv.as_ref().map(|c| c.id.clone());
 
     egui::ScrollArea::vertical()
+        .max_height(max_height)
         .auto_shrink([false, false])
         .show(ui, |ui| {
             ui.add_space(2.0);
@@ -333,9 +337,7 @@ fn footer(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.theme.palette;
     let sizes = app.theme.sizes;
 
-    egui::TopBottomPanel::bottom("sidebar-footer")
-        .frame(egui::Frame::none().fill(palette.panel))
-        .show_inside(ui, |ui| {
+    ui.vertical(|ui| {
             ui.add_space(6.0);
             hairline(ui, &app.theme);
             ui.add_space(6.0);

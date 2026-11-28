@@ -2,7 +2,6 @@
 
 use eframe::egui::{self, Align, FontFamily, Layout, Margin, RichText, Rounding, Stroke};
 
-use super::shell::modal_confirm;
 use super::sidebar::status_label;
 use super::widgets::{ghost_button, hairline, icon_button, primary_button, section_title, warn, Icon};
 use super::{Action, Screen, ToastKind};
@@ -54,21 +53,6 @@ pub fn show(ui: &mut egui::Ui, app: &mut App) {
             });
         });
     });
-
-    if app.view.confirm_clear {
-        if modal_confirm(
-            ui.ctx(),
-            &app.theme,
-            "Delete all conversations?",
-            "Every conversation stored on this PC will be removed. This cannot be undone.",
-            "Delete all",
-            true,
-        ) == Some(true)
-        {
-            app.view.confirm_clear = false;
-            app.actions.push(Action::ClearConversations);
-        }
-    }
 }
 
 fn card<R>(theme: &Theme, ui: &mut egui::Ui, title: &str, content: impl FnOnce(&mut egui::Ui) -> R) {
