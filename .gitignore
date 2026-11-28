@@ -1,0 +1,25 @@
+# Build output
+/target
+/dist
+*.pdb
+*.ilk
+
+# Local user data / experiments
+/data
+/.vly-local
+*.log
+
+# Secrets — never commit an API key
+.env
+.env.*
+!.env.example
+credentials*.txt
+*.pem
+*.pfx
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.rs.bk
